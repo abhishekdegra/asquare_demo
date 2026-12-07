@@ -13,6 +13,9 @@
   <title>A Square Caf&eacute; &amp; Bakery &mdash; Jaipur</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
+  <link rel="preload" as="image" href="./images/cafe-storefront.webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="./images/cafe-interior-vibe.webp" />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
   <style>
     :root {
@@ -83,12 +86,16 @@
     a {
       text-decoration: none;
       color: inherit;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
 
     button,
     input,
     select {
       font: inherit;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
 
     button {
@@ -133,6 +140,10 @@
       inset-block-start: 16px;
     }
 
+    main {
+      overflow-x: clip;
+    }
+
     .container {
       inline-size: min(1180px, calc(100% - clamp(28px, 5vw, 56px)));
       margin-inline: auto;
@@ -171,100 +182,191 @@
       }
     }
 
-    /* Opening Gate Loader */
-    .loader {
+    /* 3D Cafe Storefront Door Entrance */
+    .door-intro {
       position: fixed;
-      z-index: 55;
+      z-index: 65;
       inset: 0;
-      background: var(--ink);
+      background: #140f0b;
       color: var(--cream);
       display: grid;
       place-items: center;
-      transition: opacity 0.65s var(--ease-out), visibility 0.65s;
+      perspective: 1400px;
+      overflow: hidden;
+      transition: opacity 0.75s var(--ease-out), visibility 0.75s;
     }
 
-    .loader.hide {
+    .door-intro.hide {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
 
-    .loader-inner {
-      text-align: center;
-      position: relative;
-      inline-size: min(380px, 84dvw);
+    .door-intro[hidden] {
+      display: none !important;
     }
 
-    .loader-gate {
-      position: relative;
-      block-size: 152px;
-      border: 1px solid rgba(255, 250, 244, 0.28);
-      border-radius: var(--radius-sm);
-      display: flex;
-      justify-content: space-between;
-      overflow: hidden;
-      margin-block: 20px;
-      background: radial-gradient(circle at center, #3a271c 0%, #1d1510 100%);
+    .door-intro.hide .door-leaf,
+    .door-intro.hide .door-stage {
+      will-change: auto;
     }
 
-    .loader-gate::before,
-    .loader-gate::after {
-      content: "";
-      inline-size: 49.5%;
-      block-size: 100%;
-      background: linear-gradient(135deg, var(--terracotta), #ad512b);
-      display: block;
-      transition: transform 0.95s cubic-bezier(0.8, 0, 0.2, 1);
+    .anim-paused,
+    .anim-paused *,
+    .anim-paused *::before,
+    .anim-paused *::after {
+      animation-play-state: paused !important;
     }
 
-    .loader.hide .loader-gate::before {
-      transform: translateX(-102%);
-    }
-
-    .loader.hide .loader-gate::after {
-      transform: translateX(102%);
-    }
-
-    .loader-mark {
-      position: relative;
-      z-index: 2;
-      color: var(--paper);
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 2rem;
-      font-style: italic;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .loader-sub {
+    .door-interior-glow {
       position: absolute;
       inset: 0;
-      display: grid;
-      place-items: center;
-      z-index: 1;
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 1.35rem;
-      color: #f3dcc4;
-      letter-spacing: 0.04em;
-      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(239, 155, 77, 0.55) 0%, rgba(200, 103, 61, 0.25) 35%, rgba(20, 15, 11, 0.92) 75%),
+        url('./images/cafe-interior-vibe.webp') center / cover no-repeat;
+      filter: blur(2px) brightness(0.95);
+      transform: scale(1.06);
+      opacity: 0.25;
+      transition: opacity 0.9s var(--ease-out), transform 1.4s var(--ease-out), filter 1.2s var(--ease-out);
     }
 
-    .loader p {
-      margin: 0;
-      font-size: 0.72rem;
+    .door-intro.opening .door-interior-glow {
+      opacity: 1;
+      filter: blur(0px) brightness(1.08);
+      transform: scale(1.22);
+    }
+
+    .door-stage {
+      position: relative;
+      inline-size: 100%;
+      block-size: 100%;
+      transform-style: preserve-3d;
+      display: flex;
+      transition: transform 1.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .door-intro.opening .door-stage {
+      transform: scale(1.38);
+    }
+
+    .door-leaf {
+      position: relative;
+      inline-size: 50%;
+      block-size: 100%;
+      background-image: url('./images/cafe-storefront.webp');
+      background-size: 200% 100%;
+      background-repeat: no-repeat;
+      box-shadow: inset 0 0 80px rgba(15, 10, 6, 0.55);
+      backface-visibility: hidden;
+      will-change: transform;
+      transition: transform 1.25s cubic-bezier(0.65, 0, 0.22, 1);
+    }
+
+    .door-leaf--left {
+      background-position: 0% 50%;
+      transform-origin: left center;
+      border-inline-end: 2px solid rgba(239, 155, 77, 0.55);
+    }
+
+    .door-leaf--right {
+      background-position: 100% 50%;
+      transform-origin: right center;
+      border-inline-start: 2px solid rgba(239, 155, 77, 0.55);
+    }
+
+    .door-leaf::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(20, 15, 11, 0.34) 0%, rgba(20, 15, 11, 0.14) 50%, rgba(20, 15, 11, 0.5) 100%);
+    }
+
+    .door-intro.opening .door-leaf--left {
+      transform: rotateY(-106deg);
+    }
+
+    .door-intro.opening .door-leaf--right {
+      transform: rotateY(106deg);
+    }
+
+    .door-crest {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      text-align: center;
+      padding: 26px 34px;
+      border-radius: var(--radius-lg);
+      background: rgba(20, 15, 11, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(239, 155, 77, 0.45);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+      transition: opacity 0.45s var(--ease-out), transform 0.55s var(--ease-out);
+    }
+
+    .door-intro.opening .door-crest {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.18);
+    }
+
+    .door-crest-mark {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2.1rem, 4vw, 3.1rem);
+      font-style: italic;
+      font-weight: 700;
+      color: var(--paper);
+      line-height: 1;
+    }
+
+    .door-crest-sub {
+      margin-block-start: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
       letter-spacing: 0.24em;
       text-transform: uppercase;
-      color: #d8bca2;
+      color: var(--orange);
+    }
+
+    .door-crest-hint {
+      margin-block-start: 10px;
+      font-size: 0.8rem;
+      color: #dfd0c0;
+    }
+
+    .door-skip {
+      position: absolute;
+      inset-block-end: 24px;
+      inset-inline-end: 24px;
+      z-index: 5;
+      min-block-size: 44px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(27, 23, 19, 0.82);
+      border: 1px solid rgba(255, 250, 244, 0.35);
+      color: var(--paper);
+      font-size: 0.8rem;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .door-skip:hover {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .loader {
+      .door-intro {
         transition-duration: 0.2s;
       }
 
-      .loader-gate::before,
-      .loader-gate::after {
+      .door-stage,
+      .door-leaf,
+      .door-interior-glow,
+      .door-crest {
         transition: none;
+        transform: none !important;
       }
     }
 
@@ -539,8 +641,130 @@
     }
 
     .hero h1 em {
-      color: var(--terracotta);
+      background: linear-gradient(120deg, var(--terracotta-dark), var(--orange), var(--terracotta));
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
       font-style: italic;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1 em {
+        animation: shimmer-text 6s ease-in-out infinite;
+      }
+
+      @keyframes shimmer-text {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+      }
+    }
+
+    .live-dot {
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      background: #2f855a;
+      display: inline-block;
+      box-shadow: 0 0 0 4px rgba(47, 133, 90, 0.2);
+    }
+
+    .replay-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px dashed var(--terracotta);
+      background: rgba(200, 103, 61, 0.08);
+      color: var(--terracotta-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      min-block-size: 38px;
+      transition: background-color 0.2s, color 0.2s, transform 0.25s var(--ease-spring);
+    }
+
+    .replay-btn:hover {
+      background: var(--terracotta);
+      color: var(--white);
+    }
+
+    /* Kinetic Marquee Strip */
+    .marquee-bar {
+      background: var(--ink);
+      color: var(--cream);
+      border-block: 1px solid #3a2f26;
+      padding-block: 13px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .marquee-viewport {
+      flex: 1;
+      overflow: hidden;
+      mask-image: linear-gradient(90deg, transparent, black 4%, black 96%, transparent);
+    }
+
+    .marquee-track {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      inline-size: max-content;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .marquee-track span {
+      display: inline-flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .marquee-dot {
+      color: var(--orange);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .marquee-track {
+        animation: marquee-scroll 30s linear infinite;
+        will-change: transform;
+      }
+
+      .marquee-bar:hover .marquee-track,
+      .marquee-bar.is-paused .marquee-track,
+      .marquee-bar.anim-paused .marquee-track {
+        animation-play-state: paused;
+        will-change: auto;
+      }
+
+      @keyframes marquee-scroll {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+      }
+    }
+
+    .marquee-toggle {
+      flex-shrink: 0;
+      margin-inline-end: clamp(12px, 3vw, 28px);
+      min-inline-size: 64px;
+      min-block-size: 34px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 250, 244, 0.25);
+      background: rgba(255, 250, 244, 0.08);
+      color: var(--cream);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .marquee-toggle:hover {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
     }
 
     .hero-copy {
@@ -620,8 +844,7 @@
       position: absolute;
       inset-inline-start: 0;
       inset-block-end: 42px;
-      background: rgba(255, 250, 244, 0.94);
-      backdrop-filter: blur(10px);
+      background: rgba(255, 250, 244, 0.95);
       padding: 16px 18px;
       border-radius: var(--radius-md);
       border: 1px solid rgba(228, 210, 191, 0.8);
@@ -633,6 +856,11 @@
     @media (prefers-reduced-motion: no-preference) {
       .floating-card {
         animation: float-bob 5.5s ease-in-out infinite;
+        will-change: transform;
+      }
+
+      .hero.anim-paused .floating-card {
+        will-change: auto;
       }
 
       .floating-card:hover {
@@ -684,14 +912,18 @@
       text-transform: uppercase;
       letter-spacing: 0.1em;
       transform: rotate(12deg);
-      background: rgba(247, 240, 231, 0.88);
-      backdrop-filter: blur(6px);
+      background: rgba(247, 240, 231, 0.94);
       box-shadow: var(--shadow-sm);
     }
 
     @media (prefers-reduced-motion: no-preference) {
       .stamp {
         animation: slow-spin 28s linear infinite;
+        will-change: transform;
+      }
+
+      .hero.anim-paused .stamp {
+        will-change: auto;
       }
 
       .stamp:hover {
@@ -914,7 +1146,7 @@
       display: flex;
       gap: 10px;
       overflow-x: auto;
-      padding-block: 6px;
+      padding: 6px 4px;
       scrollbar-width: none;
       scroll-snap-type: inline proximity;
       scroll-padding-inline: 24px;
@@ -1038,6 +1270,7 @@
       display: flex;
       flex-direction: column;
       position: relative;
+      contain: layout style paint;
       transition: transform 0.4s var(--ease-out), box-shadow 0.35s var(--ease-out), border-color 0.25s;
     }
 
@@ -1092,14 +1325,27 @@
       }
     }
 
+    .dish-badge-hot {
+      position: absolute;
+      inset-block-start: 12px;
+      inset-inline-end: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(27, 23, 19, 0.9);
+      color: var(--orange);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
     .dish-tag {
       position: absolute;
       inset-block-start: 12px;
       inset-inline-start: 12px;
       padding: 5px 10px;
       border-radius: 999px;
-      background: rgba(255, 250, 244, 0.92);
-      backdrop-filter: blur(8px);
+      background: rgba(255, 250, 244, 0.94);
       color: var(--sage);
       font-size: 0.68rem;
       font-weight: 700;
@@ -1369,72 +1615,139 @@
 
     /* Visit & Map Section */
     .visit {
-      padding-block: clamp(72px, 9vw, 110px);
+      padding-block: clamp(72px, 9vw, 114px);
+      background: linear-gradient(180deg, var(--cream) 0%, #f1e4d3 100%);
     }
 
     .visit-grid {
       display: grid;
-      grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
-      gap: clamp(32px, 5vw, 64px);
+      grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+      gap: clamp(32px, 5vw, 60px);
       align-items: center;
     }
 
+    .visit-card {
+      background: var(--paper);
+      padding: clamp(22px, 4vw, 34px);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(228, 210, 191, 0.95);
+      box-shadow: var(--shadow);
+    }
+
     .address {
-      font-size: 1.06rem;
-      line-height: 1.75;
+      font-size: 1.04rem;
+      line-height: 1.7;
       color: var(--muted);
       margin: 0;
+    }
+
+    .visit-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-block: 20px;
+    }
+
+    .visit-meta-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--cream);
+      border: 1px solid var(--line);
+    }
+
+    .visit-meta-box small {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--terracotta-dark);
+    }
+
+    .visit-meta-box strong {
+      display: block;
+      margin-block-start: 4px;
+      font-size: 0.9rem;
+    }
+
+    .visit-perks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-block-end: 22px;
+    }
+
+    .perk-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(100, 114, 74, 0.11);
+      color: var(--sage);
+      font-size: 0.76rem;
+      font-weight: 700;
     }
 
     .contact-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px 20px;
-      margin-block-start: 24px;
+      gap: 10px;
       align-items: center;
     }
 
-    .text-link {
-      border-block-end: 1.5px solid var(--ink);
-      font-size: 0.88rem;
+    .wa-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-block-size: 46px;
+      padding: 11px 18px;
+      border-radius: 999px;
+      background: #1f7a4c;
+      color: #ffffff;
+      font-size: 0.85rem;
       font-weight: 700;
-      padding-block: 6px;
-      transition: color 0.2s, border-color 0.2s;
+      box-shadow: 0 10px 24px rgba(31, 122, 76, 0.26);
+      transition: transform 0.35s var(--ease-spring), background-color 0.2s;
     }
 
-    .text-link:hover {
-      color: var(--terracotta-dark);
-      border-color: var(--terracotta-dark);
+    .wa-btn:hover {
+      background: #17613b;
+      transform: translateY(-2px);
     }
 
-    .copy-addr-btn {
-      padding: 8px 14px;
+    .copy-addr-btn,
+    .visit-pill-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
       border-radius: 999px;
       border: 1px solid var(--line);
-      background: var(--paper);
-      font-size: 0.8rem;
+      background: var(--cream);
+      font-size: 0.82rem;
       font-weight: 700;
-      min-block-size: 40px;
-      transition: border-color 0.2s, background-color 0.2s;
+      min-block-size: 44px;
+      transition: border-color 0.2s, background-color 0.2s, transform 0.25s var(--ease-spring);
     }
 
-    .copy-addr-btn:hover {
+    .copy-addr-btn:hover,
+    .visit-pill-link:hover {
       border-color: var(--terracotta);
       background: var(--white);
+      transform: translateY(-2px);
     }
 
     .map-card {
-      block-size: clamp(270px, 34vw, 350px);
+      block-size: clamp(320px, 40vw, 430px);
       border-radius: var(--radius-lg);
       overflow: hidden;
       position: relative;
-      border: 1px solid rgba(228, 210, 191, 0.9);
-      box-shadow: var(--shadow);
-      background-color: #d6c3aa;
+      border: 1px solid rgba(228, 210, 191, 0.95);
+      box-shadow: var(--shadow-lg);
+      background-color: #d8c6ae;
       background-image:
         linear-gradient(rgba(34, 46, 38, 0.12) 1px, transparent 1px),
         linear-gradient(90deg, rgba(34, 46, 38, 0.12) 1px, transparent 1px),
-        radial-gradient(circle at 60% 45%, rgba(239, 155, 77, 0.26), transparent 52%);
+        radial-gradient(circle at 58% 42%, rgba(239, 155, 77, 0.34), transparent 55%);
       background-size: 42px 42px, 42px 42px, 100% 100%;
     }
 
@@ -1442,10 +1755,113 @@
       content: "";
       position: absolute;
       inset: 22% -8% 22% -8%;
-      border-block-start: 3px solid rgba(255, 255, 255, 0.85);
+      border-block-start: 4px solid rgba(255, 255, 255, 0.9);
       transform: rotate(-14deg);
-      box-shadow: 0 34px 0 -1px rgba(255, 255, 255, 0.85), 0 70px 0 -1px rgba(255, 255, 255, 0.55);
+      box-shadow: 0 38px 0 0 rgba(255, 255, 255, 0.9), 0 82px 0 -1px rgba(255, 255, 255, 0.55);
       pointer-events: none;
+    }
+
+    .map-road-tag {
+      position: absolute;
+      z-index: 2;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(27, 23, 19, 0.86);
+      color: var(--paper);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .map-road-tag--nh {
+      inset-block-start: 18px;
+      inset-inline-start: 18px;
+    }
+
+    .map-road-tag--mk {
+      inset-block-start: 24%;
+      inset-inline-end: 18px;
+    }
+
+    .map-preview-thumb {
+      position: absolute;
+      z-index: 3;
+      inset-block-end: 18px;
+      inset-inline-end: 18px;
+      inline-size: min(148px, 34%);
+      aspect-ratio: 4 / 3;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 3px solid var(--paper);
+      box-shadow: var(--shadow-lg);
+      padding: 0;
+      transition: transform 0.35s var(--ease-spring);
+    }
+
+    .map-preview-thumb:hover {
+      transform: scale(1.06) rotate(-1.5deg);
+    }
+
+    .map-preview-thumb img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+
+    .map-preview-thumb span {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 0;
+      padding: 4px 6px;
+      background: rgba(27, 23, 19, 0.78);
+      color: var(--paper);
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .wa-float {
+      position: fixed;
+      z-index: 28;
+      inset-block-end: 20px;
+      inset-inline-end: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-block-size: 48px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: #1f7a4c;
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 14px 32px rgba(27, 23, 19, 0.28);
+      transition: transform 0.35s var(--ease-spring), background-color 0.2s;
+    }
+
+    .wa-float:hover {
+      background: #17613b;
+      transform: translateY(-3px) scale(1.03);
+    }
+
+    .drawer-order-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-block-end: 12px;
+    }
+
+    .drawer-order-meta input,
+    .drawer-order-meta select {
+      inline-size: 100%;
+      min-block-size: 42px;
+      padding: 8px 11px;
+      font-size: max(1rem, 0.92rem);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--paper);
+      color: var(--ink);
     }
 
     .pin-wrap {
@@ -1500,8 +1916,7 @@
       z-index: 3;
       inset-block-end: 18px;
       inset-inline-start: 18px;
-      background: rgba(255, 250, 244, 0.95);
-      backdrop-filter: blur(8px);
+      background: rgba(255, 250, 244, 0.96);
       padding: 13px 16px;
       border-radius: var(--radius-sm);
       font-size: 0.82rem;
@@ -1513,35 +1928,100 @@
     footer {
       background: var(--ink);
       color: var(--cream);
-      padding-block: 54px 28px;
+      padding-block: 68px 94px;
+      border-block-start: 1px solid #3c322b;
     }
 
-    .footer-top {
-      display: flex;
-      justify-content: space-between;
-      gap: 30px;
-      align-items: flex-start;
-      flex-wrap: wrap;
+    .footer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.9fr);
+      gap: clamp(28px, 4vw, 52px);
+      align-items: start;
     }
 
     .footer-brand {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: 1.9rem;
+      font-size: 2.05rem;
+      line-height: 1.05;
     }
 
-    .footer-top p {
+    .footer-brand em {
+      color: var(--orange);
+      font-style: italic;
+    }
+
+    .footer-tagline {
       color: #c7b8a8;
-      font-size: 0.86rem;
-      max-inline-size: 32ch;
-      line-height: 1.6;
-      margin: 10px 0 0;
+      font-size: 0.9rem;
+      max-inline-size: 36ch;
+      line-height: 1.65;
+      margin: 12px 0 18px;
+    }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .footer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-block-size: 40px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 250, 244, 0.22);
+      background: rgba(255, 250, 244, 0.06);
+      color: var(--paper);
+      transition: background-color 0.2s, border-color 0.2s, transform 0.25s var(--ease-spring);
+    }
+
+    .footer-pill:hover {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      transform: translateY(-2px);
+    }
+
+    .footer-pill--wa {
+      background: #1f7a4c;
+      border-color: #1f7a4c;
+      color: #ffffff;
+    }
+
+    .footer-pill--wa:hover {
+      background: #17613b;
+      border-color: #17613b;
+    }
+
+    .footer-col h3 {
+      margin: 0 0 14px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--orange);
+    }
+
+    .footer-meta-list {
+      display: grid;
+      gap: 10px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: #dfd0c0;
+    }
+
+    .footer-meta-list a:hover {
+      color: var(--orange);
     }
 
     .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 24px;
-      font-size: 0.86rem;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 18px;
+      font-size: 0.88rem;
       color: #d8c8b8;
     }
 
@@ -1551,14 +2031,15 @@
 
     .footer-bottom {
       border-block-start: 1px solid #3c322b;
-      margin-block-start: 40px;
-      padding-block-start: 18px;
+      margin-block-start: 42px;
+      padding-block-start: 20px;
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 12px 24px;
       justify-content: space-between;
+      align-items: center;
       font-size: 0.78rem;
-      color: #a69789;
+      color: #b4a596;
     }
 
     /* Cafe Gallery Showcase */
@@ -2074,9 +2555,10 @@
     @media (max-width: 900px) {
       .hero {
         min-block-size: auto;
+        padding-block: clamp(94px, 12vh, 124px) clamp(44px, 6vh, 64px);
         background:
-          radial-gradient(circle at 50% 25%, rgba(239, 155, 77, 0.28) 0%, transparent 50%),
-          linear-gradient(180deg, #f7f0e7 0% 62%, #e8d4bd 62%);
+          radial-gradient(circle at 50% 24%, rgba(239, 155, 77, 0.28) 0%, transparent 52%),
+          linear-gradient(180deg, #f7f0e7 0% 56%, #ebd9c4 100%);
       }
 
       .hero-grid,
@@ -2084,25 +2566,26 @@
       .reserve-grid,
       .visit-grid {
         grid-template-columns: minmax(0, 1fr);
-        gap: 40px;
+        gap: 36px;
       }
 
       .hero-visual {
         place-items: center;
+        padding-block: 10px 18px;
       }
 
       .hero-photo-frame {
-        inline-size: min(92%, 400px);
+        inline-size: min(88%, 380px);
       }
 
       .floating-card {
-        inset-inline-start: 4%;
-        inset-block-end: 18px;
+        inset-inline-start: 2%;
+        inset-block-end: 10px;
       }
 
       .stamp {
         inset-inline-end: 2%;
-        inset-block-start: 14px;
+        inset-block-start: 10px;
       }
 
       .photo-collage {
@@ -2119,9 +2602,17 @@
         grid-column: span 12;
         aspect-ratio: 16 / 10;
       }
+
+      .footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     @media (max-width: 760px) {
+      header {
+        padding-block: 14px;
+      }
+
       .menu-btn {
         display: inline-grid;
       }
@@ -2139,7 +2630,7 @@
         border-radius: var(--radius-md);
         box-shadow: var(--shadow-lg);
         padding: 8px;
-        min-inline-size: 210px;
+        min-inline-size: 220px;
         z-index: 40;
       }
 
@@ -2165,30 +2656,144 @@
       .cart-label {
         display: none;
       }
+
+      footer {
+        padding-block: 52px 92px;
+      }
+
+      .footer-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 30px;
+      }
     }
 
     @media (max-width: 520px) {
-      .form-grid {
-        grid-template-columns: minmax(0, 1fr);
+      .brand {
+        font-size: 1.3rem;
       }
 
-      .form-full {
-        grid-column: auto;
+      .brand em {
+        font-size: 0.68rem;
+        letter-spacing: 0.1em;
       }
 
-      .facts {
+      .door-crest {
+        inline-size: min(86vw, 330px);
+        padding: 22px 20px;
+      }
+
+      .door-skip {
+        inset-block-end: max(20px, env(safe-area-inset-bottom));
+        inset-inline-end: 16px;
+      }
+
+      .hero {
+        padding-block: 80px 30px;
+      }
+
+      .hero-grid {
+        gap: 22px;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.35rem, 10.5vw, 3.1rem);
+        margin: 10px 0 12px;
+      }
+
+      .hero-copy {
+        font-size: 0.94rem;
+        line-height: 1.58;
+      }
+
+      .hero-buttons {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
+        margin-block-start: 18px;
       }
 
       .hero-buttons .primary,
       .hero-buttons .secondary {
-        flex: 1 1 160px;
+        min-block-size: 44px;
+        padding: 10px 14px;
+        font-size: 0.82rem;
+      }
+
+      .hero-buttons .replay-btn {
+        grid-column: 1 / -1;
+        justify-self: start;
+      }
+
+      .hero-note {
+        margin-block-start: 14px;
+        font-size: 0.76rem;
+      }
+
+      .hero-visual {
+        padding-block: 6px 12px;
+      }
+
+      .hero-photo-frame {
+        inline-size: min(74%, 275px);
+        aspect-ratio: 4 / 4.2;
+      }
+
+      .floating-card {
+        inset-inline-start: 4px;
+        inset-block-end: 4px;
+        padding: 10px 12px;
+        inline-size: min(168px, 52%);
+      }
+
+      .floating-card strong {
+        font-size: 1.2rem;
       }
 
       .stamp {
-        inline-size: 86px;
-        block-size: 86px;
-        font-size: 0.56rem;
+        inline-size: 76px;
+        block-size: 76px;
+        font-size: 0.52rem;
+        inset-inline-end: 4px;
+        inset-block-start: 4px;
+      }
+
+      .marquee-bar {
+        padding-block: 10px;
+        gap: 8px;
+      }
+
+      .marquee-track {
+        font-size: 0.72rem;
+        letter-spacing: 0.1em;
+        gap: 20px;
+      }
+
+      .marquee-track span {
+        gap: 20px;
+      }
+
+      .marquee-toggle {
+        margin-inline-end: 12px;
+        min-inline-size: 54px;
+        padding: 4px 10px;
+        font-size: 0.68rem;
+      }
+
+      .facts {
+        gap: 8px;
+        margin-block-start: 28px;
+      }
+
+      .fact strong {
+        font-size: 1.3rem;
+      }
+
+      .fact span {
+        font-size: 0.72rem;
+      }
+
+      .collage-small {
+        border-width: 5px;
       }
 
       .gallery-card.is-featured,
@@ -2197,6 +2802,118 @@
         grid-column: span 12;
         aspect-ratio: 4 / 3;
       }
+
+      .gallery-caption {
+        inset-inline: 14px;
+        inset-block-end: 14px;
+      }
+
+      .gallery-caption strong {
+        font-size: 1.08rem;
+      }
+
+      .form-grid,
+      .visit-meta-grid,
+      .drawer-order-meta {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .form-full {
+        grid-column: auto;
+      }
+
+      .visit-card,
+      .booking-card {
+        padding: 20px 18px;
+      }
+
+      .contact-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .contact-row .wa-btn,
+      .contact-row .copy-addr-btn {
+        grid-column: 1 / -1;
+        inline-size: 100%;
+      }
+
+      .contact-row .visit-pill-link {
+        padding: 10px 12px;
+        font-size: 0.8rem;
+        text-align: center;
+      }
+
+      .map-card {
+        block-size: 320px;
+      }
+
+      .map-road-tag--nh {
+        inset-block-start: 12px;
+        inset-inline-start: 12px;
+        font-size: 0.62rem;
+      }
+
+      .map-road-tag--mk {
+        inset-block-start: 46px;
+        inset-inline-end: 12px;
+        font-size: 0.62rem;
+      }
+
+      .map-label {
+        inset-block-end: 12px;
+        inset-inline-start: 12px;
+        max-inline-size: calc(100% - 128px);
+        padding: 10px 12px;
+        font-size: 0.76rem;
+      }
+
+      .map-preview-thumb {
+        inset-block-end: 12px;
+        inset-inline-end: 12px;
+        inline-size: 98px;
+        border-width: 2px;
+      }
+
+      .footer-links {
+        gap: 14px 20px;
+      }
+
+      .lightbox-bar {
+        flex-wrap: wrap;
+        padding: 14px 16px;
+      }
+
+      .drawer-header {
+        padding: 16px 18px 14px;
+      }
+
+      .cart-items {
+        padding: 10px 18px;
+      }
+
+      .drawer-footer {
+        padding: 14px 18px 18px;
+      }
+
+      .wa-float {
+        inset-block-end: 16px;
+        inset-inline-end: 16px;
+        padding: 12px;
+        inline-size: 50px;
+        block-size: 50px;
+        justify-content: center;
+      }
+
+      .wa-float span {
+        display: none;
+      }
+
+      .toast {
+        max-inline-size: calc(100vw - 104px);
+        text-align: center;
+      }
     }
   </style>
 </head>
@@ -2204,14 +2921,18 @@
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-  <div class="loader" id="loader" aria-hidden="true">
-    <div class="loader-inner">
-      <div class="loader-mark">A&sup2;</div>
-      <div class="loader-gate">
-        <span class="loader-sub">Jaipur &middot; Pure Veg</span>
-      </div>
-      <p>unlocking the good times</p>
+  <div class="door-intro" id="doorIntro" aria-hidden="true">
+    <div class="door-interior-glow"></div>
+    <div class="door-stage">
+      <div class="door-leaf door-leaf--left"></div>
+      <div class="door-leaf door-leaf--right"></div>
     </div>
+    <div class="door-crest">
+      <div class="door-crest-mark">A&sup2;</div>
+      <div class="door-crest-sub">Caf&eacute; &amp; Bakery &middot; Jaipur</div>
+      <p class="door-crest-hint">Stepping inside&hellip;</p>
+    </div>
+    <button class="door-skip" id="doorSkip" type="button">Enter now &rarr;</button>
   </div>
 
   <header id="header">
@@ -2257,8 +2978,10 @@
           <div class="hero-buttons">
             <a class="primary" href="#menu">Explore the menu</a>
             <a class="secondary" href="#reserve">Book a table</a>
+            <button class="replay-btn" id="replayDoorBtn" type="button" title="Replay 3D cafe entrance animation">&#9654; Cafe entrance</button>
           </div>
           <div class="hero-note">
+            <span class="live-dot" aria-hidden="true"></span>
             <span>Open daily &middot; 10:00 AM &mdash; 10:00 PM</span>
             <span class="veg-pill">&#9679; 100% Pure Veg</span>
           </div>
@@ -2283,6 +3006,16 @@
         </div>
       </div>
     </section>
+
+    <div class="marquee-bar" id="marqueeBar" aria-label="Cafe highlights">
+      <div class="marquee-viewport">
+        <div class="marquee-track">
+          <span>Fresh Square Pizzas <b class="marquee-dot" aria-hidden="true">&bull;</b> Cold Coffee &amp; Thick Shakes <b class="marquee-dot" aria-hidden="true">&bull;</b> 100% Pure Veg Kitchen <b class="marquee-dot" aria-hidden="true">&bull;</b> Bhankrota &middot; Ajmer Highway <b class="marquee-dot" aria-hidden="true">&bull;</b> Direct WhatsApp Ordering <b class="marquee-dot" aria-hidden="true">&bull;</b> Open 10 AM to 10 PM</span>
+          <span aria-hidden="true">Fresh Square Pizzas <b class="marquee-dot">&bull;</b> Cold Coffee &amp; Thick Shakes <b class="marquee-dot">&bull;</b> 100% Pure Veg Kitchen <b class="marquee-dot">&bull;</b> Bhankrota &middot; Ajmer Highway <b class="marquee-dot">&bull;</b> Direct WhatsApp Ordering <b class="marquee-dot">&bull;</b> Open 10 AM to 10 PM</span>
+        </div>
+      </div>
+      <button class="marquee-toggle" id="marqueeToggle" type="button">Pause</button>
+    </div>
 
     <section class="intro" id="story">
       <div class="container intro-grid">
@@ -2453,7 +3186,7 @@
               </div>
             </div>
 
-            <button class="primary" id="bookingSubmit" type="submit">Request my table</button>
+            <button class="primary" id="bookingSubmit" type="submit">Book table on WhatsApp &rarr;</button>
             <div class="booking-feedback" id="bookingSuccess" role="status" aria-live="polite"></div>
           </form>
         </div>
@@ -2462,26 +3195,51 @@
 
     <section class="visit" id="visit">
       <div class="container visit-grid">
-        <div data-reveal>
+        <div class="visit-card" data-reveal>
           <div class="section-kicker">Drop by soon</div>
           <h2>Find your way<br><em>to us.</em></h2>
-          <p class="address" id="cafeAddress">Plot 1, Ganesh Vihar,<br>Bhankrota, Mukundpura Road,<br>Ajmer Highway, Jaipur 302026</p>
+          <p class="address" id="cafeAddress">Plot 1, Ganesh Vihar, Bhankrota,<br>Mukundpura Road, Ajmer Highway, Jaipur 302026</p>
+
+          <div class="visit-meta-grid">
+            <div class="visit-meta-box">
+              <small>Opening hours</small>
+              <strong>10:00 AM &mdash; 10:00 PM Daily</strong>
+            </div>
+            <div class="visit-meta-box">
+              <small>Experience</small>
+              <strong>Dine-In &middot; Takeaway &middot; Pre-Order</strong>
+            </div>
+          </div>
+
+          <div class="visit-perks">
+            <span class="perk-chip">&#10003; 100% Pure Veg</span>
+            <span class="perk-chip">&#9749; Fresh Bakery</span>
+            <span class="perk-chip">&#128205; Ajmer Highway Access</span>
+          </div>
+
           <div class="contact-row">
-            <a class="text-link" href="tel:+919783339998">Call us</a>
-            <a class="text-link" href="https://maps.google.com/?q=A+Square+Cafe+and+Bakery+Bhankrota+Jaipur" target="_blank" rel="noopener noreferrer">Get directions</a>
+            <a class="wa-btn" id="waVisitBtn" href="https://wa.me/919783339998?text=Hi%20A%20Square%20Cafe!%20I%20would%20like%20to%20know%20more%20or%20place%20an%20order." target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
+            <a class="visit-pill-link" href="tel:+919783339998">Call cafe</a>
+            <a class="visit-pill-link" href="https://www.google.com/maps/search/?api=1&amp;query=A+Square+Cafe+and+Bakery+Plot+1+Ganesh+Vihar+Mukundpura+Road+Bhankrota+Jaipur" target="_blank" rel="noopener noreferrer">Google Maps</a>
             <button class="copy-addr-btn" id="copyAddrBtn" type="button">Copy address</button>
           </div>
         </div>
 
         <div class="map-card" data-reveal aria-label="Map location of A Square Cafe and Bakery in Bhankrota, Jaipur">
+          <span class="map-road-tag map-road-tag--nh">Ajmer Highway &middot; NH-48</span>
+          <span class="map-road-tag map-road-tag--mk">Mukundpura Rd</span>
           <div class="pin-wrap" aria-hidden="true">
             <div class="pin-pulse"></div>
             <div class="pin"></div>
           </div>
-          <div class="map-label">
+          <a class="map-label" href="https://www.google.com/maps/search/?api=1&amp;query=A+Square+Cafe+and+Bakery+Plot+1+Ganesh+Vihar+Mukundpura+Road+Bhankrota+Jaipur" target="_blank" rel="noopener noreferrer">
             <strong>A Square Cafe &amp; Bakery</strong><br>
-            Bhankrota &middot; Jaipur
-          </div>
+            Plot 1, Ganesh Vihar &middot; Google Maps &rarr;
+          </a>
+          <button class="map-preview-thumb" id="mapThumbBtn" type="button" aria-label="Preview A Square Cafe storefront photo">
+            <img src="./images/cafe-storefront.webp" alt="A Square Cafe storefront entrance preview" loading="lazy" decoding="async" />
+            <span>View storefront</span>
+          </button>
         </div>
       </div>
     </section>
@@ -2489,25 +3247,52 @@
 
   <footer>
     <div class="container">
-      <div class="footer-top">
+      <div class="footer-grid">
         <div>
-          <div class="footer-brand">A&sup2; caf&eacute; &amp; bakery</div>
-          <p>Square pizzas. Round smiles. See you on Ajmer Highway.</p>
+          <div class="footer-brand">A&sup2; <em>caf&eacute; &amp; bakery</em></div>
+          <p class="footer-tagline">Square pizzas, saucy pastas, chilled shakes and warm conversations on Ajmer Highway &mdash; 100% Pure Veg Kitchen.</p>
+          <div class="footer-actions">
+            <a class="footer-pill footer-pill--wa" href="https://wa.me/919783339998?text=Hi%20A%20Square%20Cafe!%20I%20would%20like%20to%20book%20a%20table%20or%20place%20an%20order." target="_blank" rel="noopener noreferrer">WhatsApp &middot; +91 97833 39998</a>
+            <a class="footer-pill" href="https://www.google.com/maps/search/?api=1&amp;query=A+Square+Cafe+and+Bakery+Plot+1+Ganesh+Vihar+Mukundpura+Road+Bhankrota+Jaipur" target="_blank" rel="noopener noreferrer">Google Maps &nearr;</a>
+          </div>
         </div>
-        <div class="footer-links">
-          <a href="#gallery">Gallery</a>
-          <a href="#menu">Menu</a>
-          <a href="#reserve">Reservations</a>
-          <a href="#visit">Directions</a>
-          <a href="tel:+919783339998">+91 97833 39998</a>
+
+        <div class="footer-col">
+          <h3>Visit &amp; Contact</h3>
+          <div class="footer-meta-list">
+            <span>Plot 1, Ganesh Vihar, Mukundpura Road, Bhankrota, Ajmer Highway, Jaipur 302026</span>
+            <span>Open Daily &middot; 10:00 AM &mdash; 10:00 PM</span>
+            <a href="tel:+919783339998">Call / WhatsApp: +91 97833 39998</a>
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=A+Square+Cafe+and+Bakery+Plot+1+Ganesh+Vihar+Mukundpura+Road+Bhankrota+Jaipur" target="_blank" rel="noopener noreferrer">Open directions on Google Maps &rarr;</a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h3>Quick Links</h3>
+          <div class="footer-links">
+            <a href="#story">Our story</a>
+            <a href="#gallery">Inside A&sup2;</a>
+            <a href="#menu">Menu (12)</a>
+            <a href="#reserve">Book a table</a>
+            <a href="#visit">Find us</a>
+            <a href="tel:+919783339998">Call now</a>
+          </div>
         </div>
       </div>
+
       <div class="footer-bottom">
-        <span>&copy; 2026 A Square Cafe &amp; Bakery</span>
-        <span>Made with coffee &amp; good intent</span>
+        <span>&copy; 2026 A Square Cafe &amp; Bakery &middot; Bhankrota, Jaipur</span>
+        <span>Made with coffee &amp; good intent &middot; 100% Pure Veg</span>
       </div>
     </div>
   </footer>
+
+  <a class="wa-float" href="https://wa.me/919783339998?text=Hi%20A%20Square%20Cafe!%20I'd%20like%20to%20order%20or%20enquire." target="_blank" rel="noopener noreferrer" aria-label="Order or chat directly on WhatsApp">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.26-1.38c1.45.79 3.08 1.21 4.78 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.07c-.24.68-1.41 1.3-1.95 1.38-.51.08-1.15.11-1.85-.11-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.2-4.96-4.39-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.51-.1.19-.15.32-.3.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.77 1.27 1.65 2.06 1.13 1.01 2.09 1.32 2.38 1.47.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.65-.15.27.1 1.69.8 1.98.94.29.15.48.22.55.34.07.12.07.7-.17 1.38z"></path>
+    </svg>
+    <span>WhatsApp Order</span>
+  </a>
 
   <dialog class="cart-dialog" id="cartDialog" closedby="any" aria-labelledby="cartTitle">
     <div class="drawer-header">
@@ -2520,8 +3305,16 @@
         <span>Total</span>
         <strong id="cartTotal">&#8377;0</strong>
       </div>
+      <div class="drawer-order-meta">
+        <input id="orderName" type="text" placeholder="Your name (optional)" aria-label="Your name for the order" />
+        <select id="orderType" aria-label="Order preference">
+          <option value="Dine-In">Dine-In</option>
+          <option value="Takeaway">Takeaway</option>
+          <option value="Pre-Order Pickup">Pre-Order Pickup</option>
+        </select>
+      </div>
       <div class="drawer-actions">
-        <button class="primary" id="checkoutBtn" type="button">Continue to order</button>
+        <button class="primary" id="checkoutBtn" type="button">Order on WhatsApp &rarr;</button>
       </div>
       <div class="order-status" id="orderStatus" role="status" aria-live="polite"></div>
     </div>
@@ -2547,13 +3340,16 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
     const dishes=[
-      {name:'A Square Special',desc:'Olives, paprika, capsicum, onion, corn, paneer & basil',price:299,cat:'pizza',img:'https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=800&q=85'},
-      {name:'Paneer Cheese Pizza',desc:'Soft paneer, melty cheese and a spicy house sauce',price:249,cat:'pizza',img:'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=85'},
-      {name:'Makhani Pasta',desc:'Creamy, buttery makhani sauce with fresh herbs',price:229,cat:'pizza',img:'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=800&q=85'},
-      {name:'Paneer Tikka Sandwich',desc:'Smoky paneer tikka, veggies and grilled bread',price:179,cat:'snacks',img:'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=800&q=85'},
+      {name:'A Square Special',desc:'Olives, paprika, capsicum, onion, corn, paneer & basil',price:299,cat:'pizza',badge:'Bestseller',img:'https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=800&q=85'},
+      {name:'Paneer Cheese Pizza',desc:'Soft paneer, melty cheese and a spicy house sauce',price:249,cat:'pizza',badge:'House Fav',img:'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=85'},
+      {name:'Makhani Pasta',desc:'Creamy, buttery makhani sauce with fresh herbs',price:229,cat:'pizza',badge:'Chef\'s Pick',img:'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=800&q=85'},
+      {name:'White Sauce Alfredo Pasta',desc:'Silky parmesan cream, roasted peppers & garlic toast',price:239,cat:'pizza',img:'https://images.unsplash.com/photo-1645112411341-6c4fd023714a?auto=format&fit=crop&w=800&q=85'},
+      {name:'Paneer Tikka Sandwich',desc:'Smoky paneer tikka, veggies and grilled bread',price:179,cat:'snacks',badge:'Popular',img:'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=800&q=85'},
+      {name:'Cheesy Garlic Bread',desc:'Toasted herb loaves smothered in molten mozzarella',price:149,cat:'snacks',img:'https://images.unsplash.com/photo-1573140401552-3fab0b24306f?auto=format&fit=crop&w=800&q=85'},
       {name:'Cheese French Fries',desc:'Crispy golden fries with a blanket of cheese',price:139,cat:'snacks',img:'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=85'},
-      {name:'Cold Coffee',desc:'Silky, cold and just sweet enough',price:129,cat:'drinks',img:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=800&q=85'},
-      {name:'A² House Shake',desc:'A thick, creamy shake for the sweet tooth',price:169,cat:'drinks',img:'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=800&q=85'},
+      {name:'Cold Coffee',desc:'Silky, cold and just sweet enough',price:129,cat:'drinks',badge:'Classic',img:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=800&q=85'},
+      {name:'A² House Shake',desc:'A thick, creamy shake for the sweet tooth',price:169,cat:'drinks',badge:'Bestseller',img:'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=800&q=85'},
+      {name:'Tandoori Paneer Momos',desc:'Charred masala dumplings with spicy house dip',price:169,cat:'snacks',badge:'Chef\'s Pick',img:'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=800&q=85'},
       {name:'Veg Momos',desc:'Steamed pockets, chilli dip and happy snacking',price:149,cat:'snacks',img:'https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?auto=format&fit=crop&w=800&q=85'},
       {name:'Aloo Tikki Burger',desc:'Crispy aloo tikki, fresh salad and house sauce',price:90,cat:'snacks',img:'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=85'}
     ];
@@ -2580,6 +3376,27 @@
       return div.innerHTML;
     }
 
+    function buildDishControlHtml(d, inCart) {
+      const safeName = escapeHtml(d.name);
+      return inCart
+        ? '<div class="card-stepper" aria-label="Quantity for ' + safeName + '">' +
+            '<button type="button" data-action="dec" data-dish="' + safeName + '" aria-label="Decrease ' + safeName + ' quantity">\u2212</button>' +
+            '<span>' + inCart.qty + '</span>' +
+            '<button type="button" data-action="inc" data-dish="' + safeName + '" aria-label="Increase ' + safeName + ' quantity">+</button>' +
+          '</div>'
+        : '<button class="add" type="button" data-action="add" data-dish="' + safeName + '" aria-label="Add ' + safeName + ' to order">+ Add</button>';
+    }
+
+    function syncDishControl(name) {
+      const dish = dishes.find((d) => d.name === name);
+      if (!dish) return;
+      const card = $$('.dish', menuGrid).find((el) => el.dataset.dishCard === name);
+      const slot = card?.querySelector('[data-dish-control]');
+      if (!slot) return;
+      const inCart = state.cart.find((item) => item.name === name);
+      slot.innerHTML = buildDishControlHtml(dish, inCart);
+    }
+
     function renderMenu() {
       const filtered = dishes.filter((d) => state.activeFilter === 'all' || d.cat === state.activeFilter);
       const visible = state.showingAll ? filtered : filtered.slice(0, 6);
@@ -2588,27 +3405,21 @@
       menuGrid.innerHTML = visible.map((d, idx) => {
         const inCart = state.cart.find((item) => item.name === d.name);
         const safeName = escapeHtml(d.name);
-        const controlHtml = inCart
-          ? '<div class="card-stepper" aria-label="Quantity for ' + safeName + '">' +
-              '<button type="button" data-action="dec" data-dish="' + safeName + '" aria-label="Decrease ' + safeName + ' quantity">\u2212</button>' +
-              '<span>' + inCart.qty + '</span>' +
-              '<button type="button" data-action="inc" data-dish="' + safeName + '" aria-label="Increase ' + safeName + ' quantity">+</button>' +
-            '</div>'
-          : '<button class="add" type="button" data-action="add" data-dish="' + safeName + '" aria-label="Add ' + safeName + ' to order">+ Add</button>';
-
         const staggerStyle = supportsSiblingIndex ? '' : ' style="--sibling-index:' + idx + '"';
+        const badgeHtml = d.badge ? '<span class="dish-badge-hot">' + escapeHtml(d.badge) + '</span>' : '';
         return (
-          '<article class="dish"' + staggerStyle + '>' +
+          '<article class="dish" data-dish-card="' + safeName + '"' + staggerStyle + '>' +
             '<div class="dish-media">' +
               '<img class="dish-img" src="' + d.img + '" alt="' + safeName + '" loading="lazy" decoding="async" />' +
               '<span class="dish-tag">\u25CF Pure Veg</span>' +
+              badgeHtml +
             '</div>' +
             '<div class="dish-body">' +
               '<h3>' + safeName + '</h3>' +
               '<p>' + escapeHtml(d.desc) + '</p>' +
               '<div class="dish-bottom">' +
                 '<span class="price">\u20B9' + d.price + '</span>' +
-                controlHtml +
+                '<div data-dish-control>' + buildDishControlHtml(d, inCart) + '</div>' +
               '</div>' +
             '</div>' +
           '</article>'
@@ -2623,6 +3434,7 @@
           ? 'Show fewer dishes'
           : 'View full menu (' + filtered.length + ')';
       }
+      if (typeof refreshMaxScroll === 'function') refreshMaxScroll();
     }
 
     function updateCartItem(name, delta) {
@@ -2644,7 +3456,7 @@
         bumpCartBadge();
       }
       renderCart();
-      renderMenu();
+      syncDishControl(dish.name);
     }
 
     function renderCart() {
@@ -2822,6 +3634,24 @@
       lightboxDialog.showModal();
     });
 
+    const mapThumbBtn = $('#mapThumbBtn');
+    if (mapThumbBtn) {
+      mapThumbBtn.addEventListener('click', () => {
+        showGalleryPhoto(0);
+        lightboxDialog.removeAttribute('data-closing');
+        lightboxDialog.showModal();
+      });
+    }
+
+    const marqueeBar = $('#marqueeBar');
+    const marqueeToggle = $('#marqueeToggle');
+    if (marqueeBar && marqueeToggle) {
+      marqueeToggle.addEventListener('click', () => {
+        const paused = marqueeBar.classList.toggle('is-paused');
+        marqueeToggle.textContent = paused ? 'Play' : 'Pause';
+      });
+    }
+
     $('#lightboxPrev').addEventListener('click', () => showGalleryPhoto(activeGalleryIdx - 1));
     $('#lightboxNext').addEventListener('click', () => showGalleryPhoto(activeGalleryIdx + 1));
     $('#lightboxClose').addEventListener('click', () => closeTopLayerDialog(lightboxDialog));
@@ -2837,14 +3667,21 @@
         status.classList.add('show');
         return;
       }
+      const customerName = ($('#orderName')?.value || '').trim();
+      const orderType = $('#orderType')?.value || 'Dine-In';
       const total = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-      const summary = state.cart.map((item) => item.qty + 'x ' + item.name).join(', ');
-      const waMsg = encodeURIComponent('Hi A Square Cafe! I\'d like to order: ' + summary + ' (Total: Rs.' + total + ').');
+      const lines = state.cart.map((item) => '- ' + item.qty + 'x ' + item.name + ' (Rs.' + (item.price * item.qty) + ')').join('\n');
+      const rawMsg =
+        'Hi A Square Cafe! New ' + orderType + ' order' +
+        (customerName ? ' from ' + customerName : '') + ':\n' +
+        lines + '\nTotal: Rs.' + total;
+      const waUrl = 'https://wa.me/919783339998?text=' + encodeURIComponent(rawMsg);
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
       status.innerHTML =
-        'Thanks! Online checkout is launching soon \u2014 call ' +
-        '<a class="booking-wa-link" href="tel:+919783339998">+91 97833 39998</a> or ' +
-        '<a class="booking-wa-link" href="https://wa.me/919783339998?text=' + waMsg + '" target="_blank" rel="noopener noreferrer">send order on WhatsApp</a>.';
+        'Opening WhatsApp with your ' + escapeHtml(orderType) + ' order (<strong>\u20B9' + total + '</strong>). If it didn\'t open, ' +
+        '<a class="booking-wa-link" href="' + waUrl + '" target="_blank" rel="noopener noreferrer">tap here to send on WhatsApp \u2192</a>';
       status.classList.add('show');
+      showToast('Redirecting to WhatsApp order...');
     });
 
     const menuBtn = $('#menuBtn');
@@ -2879,18 +3716,37 @@
     const header = $('#header');
     const scrollProgress = $('#scrollProgress');
     const supportsScrollTimeline = CSS.supports('(animation-timeline: scroll()) and (animation-range: 0% 100%)');
+    let cachedMaxScroll = 0;
+    let scrollRafPending = false;
 
-    function onScroll() {
-      header.classList.toggle('scrolled', window.scrollY > 28);
+    function refreshMaxScroll() {
+      cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    }
+
+    function applyScrollState() {
+      scrollRafPending = false;
+      const y = window.scrollY;
+      header.classList.toggle('scrolled', y > 28);
       if (!supportsScrollTimeline && !prefersReducedMotion.matches) {
-        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-        const pct = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+        const pct = cachedMaxScroll > 0 ? Math.min(1, Math.max(0, y / cachedMaxScroll)) : 0;
         scrollProgress.style.transform = 'scaleX(' + pct + ')';
       }
     }
 
+    function onScroll() {
+      if (scrollRafPending) return;
+      scrollRafPending = true;
+      requestAnimationFrame(applyScrollState);
+    }
+
+    refreshMaxScroll();
+    window.addEventListener('resize', () => {
+      refreshMaxScroll();
+      onScroll();
+    }, { passive: true });
+    window.addEventListener('load', refreshMaxScroll, { once: true });
     window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    applyScrollState();
 
     const navLinks = $$('a', primaryNav);
     const sections = ['story', 'gallery', 'menu', 'reserve', 'visit'].map((id) => document.getElementById(id)).filter(Boolean);
@@ -2909,21 +3765,49 @@
         }
       }, { rootMargin: '-40% 0px -50% 0px' });
       sections.forEach((sec) => sectionObserver.observe(sec));
+
+      const ambientZones = [$('#home'), $('#marqueeBar'), $('#visit')].filter(Boolean);
+      const ambientObserver = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          entry.target.classList.toggle('anim-paused', !entry.isIntersecting);
+        }
+      }, { rootMargin: '150px 0px' });
+      ambientZones.forEach((zone) => ambientObserver.observe(zone));
+
+      document.addEventListener('visibilitychange', () => {
+        ambientZones.forEach((zone) => zone.classList.toggle('anim-paused', document.hidden));
+      });
     }
 
     const heroVisual = $('#heroVisual');
     const heroFrame = $('#heroFrame');
     if (window.matchMedia('(hover: hover)').matches && !prefersReducedMotion.matches) {
+      let heroRect = null;
+      let heroRaf = 0;
+      let nextTiltX = 0;
+      let nextTiltY = 0;
+      heroVisual.addEventListener('pointerenter', () => {
+        heroRect = heroVisual.getBoundingClientRect();
+      }, { passive: true });
       heroVisual.addEventListener('pointermove', (e) => {
-        const rect = heroVisual.getBoundingClientRect();
-        const x = ((e.clientX - rect.left) / rect.width - 0.5) * 12;
-        const y = ((e.clientY - rect.top) / rect.height - 0.5) * 12;
-        heroFrame.style.transform =
-          'translate3d(' + (x * 0.6) + 'px, ' + (y * 0.6) + 'px, 0) rotateX(' + (-y * 0.35) + 'deg) rotateY(' + (x * 0.35) + 'deg)';
-      });
+        if (!heroRect) heroRect = heroVisual.getBoundingClientRect();
+        nextTiltX = ((e.clientX - heroRect.left) / heroRect.width - 0.5) * 12;
+        nextTiltY = ((e.clientY - heroRect.top) / heroRect.height - 0.5) * 12;
+        if (heroRaf) return;
+        heroRaf = requestAnimationFrame(() => {
+          heroRaf = 0;
+          heroFrame.style.transform =
+            'translate3d(' + (nextTiltX * 0.6) + 'px, ' + (nextTiltY * 0.6) + 'px, 0) rotateX(' + (-nextTiltY * 0.35) + 'deg) rotateY(' + (nextTiltX * 0.35) + 'deg)';
+        });
+      }, { passive: true });
       heroVisual.addEventListener('pointerleave', () => {
+        heroRect = null;
+        if (heroRaf) {
+          cancelAnimationFrame(heroRaf);
+          heroRaf = 0;
+        }
         heroFrame.style.transform = '';
-      });
+      }, { passive: true });
     }
 
     if (!prefersReducedMotion.matches && 'IntersectionObserver' in window) {
@@ -3015,17 +3899,23 @@
       const time = $('#timeInput').value;
       const note = $('#specialNote').value.trim();
       const feedback = $('#bookingSuccess');
-      const waText = encodeURIComponent(
-        'Hi A Square Cafe! Table request from ' + name + ' for ' + guests + ' on ' + date + ' at ' + time + (note ? ' (Note: ' + note + ')' : '') + '.'
-      );
+      const waRaw =
+        'Hi A Square Cafe! Table Booking Request:\n' +
+        'Name: ' + name + '\n' +
+        'Guests: ' + guests + '\n' +
+        'Date: ' + date + '\n' +
+        'Time: ' + time +
+        (note ? '\nNote: ' + note : '');
+      const waUrl = 'https://wa.me/919783339998?text=' + encodeURIComponent(waRaw);
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
 
       feedback.innerHTML =
-        '\u2713 Done, <strong>' + escapeHtml(name) + '</strong> \u2014 we\'ll call to confirm your table for ' +
-        escapeHtml(guests) + ' on ' + escapeHtml(date) + ' at ' + escapeHtml(time) +
-        '. <br><a class="booking-wa-link" href="https://wa.me/919783339998?text=' + waText + '" target="_blank" rel="noopener noreferrer">Send instantly via WhatsApp \u2192</a>';
+        '\u2713 Opening WhatsApp for <strong>' + escapeHtml(name) + '</strong> (' +
+        escapeHtml(guests) + ' on ' + escapeHtml(date) + ' at ' + escapeHtml(time) + '). ' +
+        '<br><a class="booking-wa-link" href="' + waUrl + '" target="_blank" rel="noopener noreferrer">Tap here if WhatsApp didn\'t open \u2192</a>';
       feedback.classList.add('show');
-      $('#bookingSubmit').textContent = 'Request sent \u2713';
-      showToast('Table request received!');
+      $('#bookingSubmit').textContent = 'Sent to WhatsApp \u2713';
+      showToast('Opening WhatsApp to confirm table!');
     });
 
     $('#copyAddrBtn').addEventListener('click', async () => {
@@ -3038,11 +3928,58 @@
       }
     });
 
-    const loader = $('#loader');
-    setTimeout(() => {
-      loader.classList.add('hide');
-    }, prefersReducedMotion.matches ? 80 : 600);
+    function syncTabCounts() {
+      const counts = {
+        all: dishes.length,
+        pizza: dishes.filter((d) => d.cat === 'pizza').length,
+        snacks: dishes.filter((d) => d.cat === 'snacks').length,
+        drinks: dishes.filter((d) => d.cat === 'drinks').length
+      };
+      $$('.tab-count', tabsContainer).forEach((badge) => {
+        const key = badge.dataset.count;
+        if (key && counts[key] !== undefined) badge.textContent = counts[key];
+      });
+    }
 
+    const doorIntro = $('#doorIntro');
+    let doorTimers = [];
+
+    function clearDoorTimers() {
+      doorTimers.forEach((id) => clearTimeout(id));
+      doorTimers = [];
+    }
+
+    function finishDoorEntrance() {
+      clearDoorTimers();
+      doorIntro.classList.add('hide');
+      doorTimers.push(setTimeout(() => {
+        if (doorIntro.classList.contains('hide')) {
+          doorIntro.hidden = true;
+        }
+      }, prefersReducedMotion.matches ? 220 : 800));
+    }
+
+    function playDoorEntrance() {
+      clearDoorTimers();
+      doorIntro.hidden = false;
+      doorIntro.classList.remove('hide', 'opening');
+      void doorIntro.offsetWidth;
+      if (prefersReducedMotion.matches) {
+        doorTimers.push(setTimeout(finishDoorEntrance, 120));
+        return;
+      }
+      doorTimers.push(setTimeout(() => doorIntro.classList.add('opening'), 380));
+      doorTimers.push(setTimeout(finishDoorEntrance, 1850));
+    }
+
+    $('#doorSkip').addEventListener('click', finishDoorEntrance);
+    const replayDoorBtn = $('#replayDoorBtn');
+    if (replayDoorBtn) {
+      replayDoorBtn.addEventListener('click', playDoorEntrance);
+    }
+
+    playDoorEntrance();
+    syncTabCounts();
     renderMenu();
     renderCart();
   </script>

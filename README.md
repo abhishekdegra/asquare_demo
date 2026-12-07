@@ -10,9 +10,8 @@ Static landing page for **A Square Café & Bakery** (Bhankrota, Ajmer Highway, J
 
 ## Deploy to Vercel via Git
 
-1. Create a new repository on GitHub and link it:
+1. Push `main` to GitHub (`origin` is set to `https://github.com/abhishekdegra/asquare_demo.git`):
    ```bash
-   git remote add origin https://github.com/<your-username>/<your-repo>.git
    git push -u origin main
    ```
 2. Import the repository in [Vercel](https://vercel.com/new) — Vercel automatically detects `vercel.json` and publishes `dist/`.
